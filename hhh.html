@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Entrada y Salida TUVCH</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+
+*{
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Arial, sans-serif;
+    background:#eef4ff;
+    margin:0;
+    padding:0;
+}
+
+header{
+    background:#002b5c;
+    color:white;
+    text-align:center;
+    padding:20px;
+}
+
+.container{
+    width:90%;
+    max-width:950px;
+    margin:20px auto;
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.2);
+}
+
+h2{
+    color:#002b5c;
+    text-align:center;
+}
+
+label{
+    font-weight:bold;
+    display:block;
+    margin-top:12px;
+}
+
+input, select, button{
+    width:100%;
+    padding:12px;
+    margin-top:8px;
+    border-radius:10px;
+    border:1px solid #ccc;
+    font-size:16px;
+}
+
+button{
+    background:#0057b8;
+    color:white;
+    border:none;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#003f88;
+}
+
+#registroGenerado{
+    margin-top:20px;
+    padding:15px;
+    border-radius:10px;
+    background:#eef4ff;
+    border:1px solid #0057b8;
+    display:none;
+}
+
+#qrcode{
+    margin-top:20px;
+    display:flex;
+    justify-content:center;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:25px;
+}
+
+table, th, td{
+    border:1px solid #ccc;
+}
+
+th{
+    background:#002b5c;
+    color:white;
+    padding:10px;
+}
+
+td{
+    padding:10px;
+    text-align:center;
+}
+
+footer{
+    text-align:center;
+    padding:15px;
+    color:#555;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:768px){
+
+    .container{
+        width:95%;
+        padding:15px;
+    }
+
+    table{
+        font-size:12px;
+    }
+
+    input, select, button{
+        font-size:14px;
+    }
+
+    h1{
+        font-size:22px;
+    }
+
+    h2{
+        font-size:18px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+<h1>
+Sistema de Entrada y Salida con QR
+</h1>
+
+<p>
+Tecnológico Universitario del Valle de Chalco TUVCH
+</p>
+
+</header>
+
+<div class="container">
+
+<h2>REGISTRO</h2>
+
+<label>Nombre(s):</label>
+<input type="text" id="nombre">
+
+<label>Apellidos:</label>
+<input type="text" id="apellidos">
+
+<label>Matrícula:</label>
+<input type="text" id="matricula">
+
+<label>Tipo de usuario:</label>
+
+<select id="tipo">
+    <option value="">Selecciona...</option>
+    <option value="Estudiante">Estudiante</option>
+    <option value="Docente">Docente</option>
+    <option value="Administrativo">Administrativo</option>
+    <option value="Visitante">Visitante</option>
+</select>
+
+<label>Movimiento:</label>
+
+<select id="movimiento">
+    <option value="">Selecciona...</option>
+    <option value="Entrada">Entrada</option>
+    <option value="Salida">Salida</option>
+</select>
+
+<label>Correo electrónico:</label>
+<input type="email" id="correo">
+
+<button onclick="registrar()">
+Registrar Movimiento
+</button>
+
+<!-- REGISTRO -->
+
+<div id="registroGenerado"></div>
+
+<!-- QR -->
+
+<div id="qrcode"></div>
+
+<h2>Registros del Día</h2>
+
+<table>
+
+<thead>
+<tr>
+<th>Nombre</th>
+<th>Apellidos</th>
+<th>Matrícula</th>
+<th>Tipo</th>
+<th>Movimiento</th>
+<th>Fecha</th>
+<th>Hora</th>
+</tr>
+</thead>
+
+<tbody id="tablaRegistros"></tbody>
+
+</table>
+
+</div>
+
+<footer>
+Proyecto escolar de programación web
+</footer>
+
+<script>
+
+/* BASE DE DATOS LOCAL */
+
+let baseDatos = [];
+
+function registrar(){
+
+    const nombre = document.getElementById("nombre").value;
+    const apellidos = document.getElementById("apellidos").value;
+    const matricula = document.getElementById("matricula").value;
+    const tipo = document.getElementById("tipo").value;
+    const movimiento = document.getElementById("movimiento").value;
+    const correo = document.getElementById("correo").value;
+
+    if(nombre==="" || apellidos==="" || matricula==="" || tipo==="" || movimiento==="" || correo===""){
+        alert("Completa todos los campos");
+        return;
+    }
+
+    const ahora = new Date();
+
+    const fecha = ahora.toLocaleDateString();
+    const hora = ahora.toLocaleTimeString();
+
+    /* REGISTRO */
+
+    const registro = {
+        nombre,
+        apellidos,
+        matricula,
+        tipo,
+        movimiento,
+        correo,
+        fecha,
+        hora
+    };
+
+    baseDatos.push(registro);
+    /* MOSTRAR REGISTRO */
+
+    document.getElementById("registroGenerado").style.display = "block";
+
+    document.getElementById("registroGenerado").innerHTML = `
+    <h3>Registro realizado correctamente</h3>
+
+    <p><b>Nombre:</b> ${nombre}</p>
+
+    <p><b>Apellidos:</b> ${apellidos}</p>
+
+    <p><b>Matrícula:</b> ${matricula}</p>
+
+    <p><b>Tipo:</b> ${tipo}</p>
+
+    <p><b>Movimiento:</b> ${movimiento}</p>
+
+    <p><b>Correo:</b> ${correo}</p>
+
+    <p><b>Fecha:</b> ${fecha}</p>
+
+    <p><b>Hora:</b> ${hora}</p>
+    `;
+
+    /* DATOS QR */
+
+    const datosQR =
+    "Nombre: " + nombre +
+    "\nApellidos: " + apellidos +
+    "\nMatrícula: " + matricula +
+    "\nTipo: " + tipo +
+    "\nMovimiento: " + movimiento +
+    "\nCorreo: " + correo +
+    "\nFecha: " + fecha +
+    "\nHora: " + hora;
+
+    /* LIMPIAR QR */
+
+    document.getElementById("qrcode").innerHTML = "";
+
+    /* GENERAR QR */
+
+    new QRCode(document.getElementById("qrcode"),{
+        text:datosQR,
+        width:200,
+        height:200
+    });
+
+    /* TABLA */
+
+    const fila = `
+    <tr>
+        <td>${nombre}</td>
+        <td>${apellidos}</td>
+        <td>${matricula}</td>
+        <td>${tipo}</td>
+        <td>${movimiento}</td>
+        <td>${fecha}</td>
+        <td>${hora}</td>
+    </tr>
+    `;
+
+    document.getElementById("tablaRegistros").innerHTML += fila;
+
+}
+
+</script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generador de QR Responsive</title>
+
+  <!-- Librería QR -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+    }
+
+    body{
+      font-family: Arial, sans-serif;
+      background:#f2f2f2;
+      padding:20px;
+      text-align:center;
+    }
+
+    h1{
+      color:#222;
+      margin-bottom:20px;
+      font-size:clamp(22px, 5vw, 35px);
+    }
+
+    .formulario{
+      width:100%;
+      max-width:500px;
+      margin:auto;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    input{
+      width:100%;
+      padding:14px;
+      border-radius:10px;
+      border:1px solid #ccc;
+      font-size:16px;
+    }
+
+    button{
+      padding:14px;
+      border:none;
+      border-radius:10px;
+      background:#007bff;
+      color:white;
+      font-size:16px;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    button:hover{
+      background:#0056b3;
+    }
+
+    .contenedorQR{
+      margin-top:30px;
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+      gap:20px;
+      width:100%;
+    }
+
+    .qr-box{
+      background:white;
+      padding:15px;
+      border-radius:15px;
+      box-shadow:0 0 10px rgba(0,0,0,0.15);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .qr-box h3{
+      margin-bottom:10px;
+      color:#333;
+      font-size:20px;
+    }
+
+    .qr-box p{
+      margin-top:10px;
+      word-break:break-word;
+      color:#555;
+      font-size:15px;
+    }
+
+    @media (max-width:600px){
+
+      body{
+        padding:10px;
+      }
+
+      .qr-box{
+        padding:10px;
+      }
+
+    }
+
+  </style>
+</head>
+<body>
+
+  <h1>Generador de Códigos QR</h1>
+
+  <div class="formulario">
+    <input type="text" id="textoQR" placeholder="Escribe texto, matrícula o enlace">
+
+    <button onclick="generarQR()">
+      Generar QR
+    </button>
+  </div>
+
+  <div class="contenedorQR" id="listaQR"></div>
+
+  <script>
+
+    let contador = 1;
+
+    function generarQR(){
+
+      let texto = document.getElementById("textoQR").value;
+
+      if(texto.trim() === ""){
+        alert("Escribe un dato");
+        return;
+      }
+
+      // Caja principal
+      let caja = document.createElement("div");
+      caja.className = "qr-box";
+
+      // Título
+      let titulo = document.createElement("h3");
+      titulo.innerText = "QR " + contador;
+
+      // Contenedor QR
+      let qrDiv = document.createElement("div");
+
+      // Texto
+      let info = document.createElement("p");
+      info.innerText = texto;
+
+      // Agregar elementos
+      caja.appendChild(titulo);
+      caja.appendChild(qrDiv);
+      caja.appendChild(info);
+
+      document.getElementById("listaQR").appendChild(caja);
+
+      // Crear QR
+      new QRCode(qrDiv,{
+        text:texto,
+        width:160,
+        height:160
+      });
+
+      contador++;
+
+      // Limpiar
+      document.getElementById("textoQR").value = "";
+
+    }
+
+  </script>
+
+</body>
+</html>
